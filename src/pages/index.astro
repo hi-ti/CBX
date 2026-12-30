@@ -1,0 +1,203 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Art from '../components/Art.astro';
+import Button from '../components/Button.astro';
+import ExchangeBand from '../components/ExchangeBand.astro';
+import Field from '../components/Field.astro';
+import Finder from '../components/Finder.astro';
+import Icon from '../components/Icon.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Steps from '../components/Steps.astro';
+import VisitShop from '../components/VisitShop.astro';
+import { areas, reviews, site, stats, wa } from '../data/site';
+import { products } from '../data/products';
+import { makes } from '../data/makes';
+// Stand-in photos. Replace with the client's own.
+import hero from '../assets/photos/hero-battery.jpg';
+import carPhoto from '../assets/photos/car-battery.jpg';
+import inverterPhoto from '../assets/photos/inverter-home.jpg';
+import upsPhoto from '../assets/photos/ups-room.jpg';
+import enginePhoto from '../assets/photos/engine-bay.jpg';
+
+const images = import.meta.glob<{ default: ImageMetadata }>('../assets/{makes,brands}/*.png', { eager: true });
+const logo = (path: string) => images[`../assets/${path}.png`].default;
+
+const categories = [
+  { title: 'Inverter batteries', text: 'Backup for homes, shops and offices', href: '/inverter-batteries/', photo: inverterPhoto },
+  { title: 'UPS', text: 'Batteries and complete systems', href: '/ups/', photo: upsPhoto },
+  { title: 'Solar', text: 'Systems for homes and businesses', href: '/solar/', art: 'solar-panel' as const, tone: 'black' },
+  { title: 'Combos', text: 'Inverter and battery, bought together', href: '/combos/', art: 'battery-inverter' as const, tone: 'red' },
+];
+const backup = [
+  { title: 'Choose by home size', items: [['1 to 2 BHK', 'Lights, fans and Wi-Fi'], ['2 to 3 BHK', 'More rooms, plus a TV'], ['3 to 4 BHK', 'Heavier loads']] },
+  { title: 'Choose by business', items: [['Shop or office', 'Computers and billing'], ['Clinic', 'Longer backup hours'], ['Restaurant', 'Lights and counters']] },
+];
+const brands = ['Luminous', 'Exide', 'Livguard', 'Okaya', 'Microtek', 'Amaron'];
+const reasons = [
+  ['Fit confirmed', 'Send your car or inverter details and we confirm the match before you pay.'],
+  ['Original batteries', 'From brands you know, with the maker’s warranty card.'],
+  ['Clear prices', 'You see the price with and without exchange before you order.'],
+  ['Help after the sale', 'Bring warranty questions to us and we will guide you through the claim.'],
+];
+const steps: [string, string][] = [
+  ['Tell us what you have', 'Use the finder, call, or send a WhatsApp message.'],
+  ['Get the price', 'We confirm the battery, the price and your exchange value.'],
+  ['We deliver and fit', 'Or visit the shop and have it fitted there.'],
+];
+const tabs = [
+  { id: 'car', label: 'Car', all: 'See all car batteries', href: '/car-batteries/' },
+  { id: 'inverter', label: 'Inverter', all: 'See all inverter batteries', href: '/inverter-batteries/' },
+] as const;
+---
+<Base title="Car, inverter and UPS batteries in Delhi | Car Battery Xpress" description="Car, inverter and UPS batteries, delivered and fitted across Delhi. Find the right battery, see the price with and without exchange, and order on WhatsApp.">
+  <section class="hero">
+    <div class="hero-art" aria-hidden="true">
+      <Image class="hero-photo" src={hero} alt="" widths={[620, 1016, 1240, 1880]} sizes="(max-width: 699px) 620px, (max-width: 1179px) 1016px, 1240px" loading="eager" fetchpriority="high" quality={75} />
+      <Art name="ring" class="hero-ring" />
+    </div>
+    <div class="wrap">
+      <div class="hero-copy">
+        <h1 class="display-xl">Find the right battery, fast</h1>
+        <p class="lead">Car, inverter and UPS batteries, delivered and fitted across Delhi. Tell us what you need and order on WhatsApp.</p>
+      </div>
+      <Finder />
+    </div>
+  </section>
+
+  <section class="trust" aria-label="At a glance"><ul class="wrap">
+    {stats.map((s) => <li><b>{s.value}</b><span>{s.label}</span></li>)}
+  </ul></section>
+
+  <section class="section categories"><div class="wrap">
+    <h2 class="display-l">What do you need to power?</h2>
+    <div class="tiles">
+      <a class="tile tile-car" href="/car-batteries/">
+        <Image src={carPhoto} alt="" widths={[400, 700, 1040, 1400]} sizes="(max-width: 1179px) 100vw, 520px" />
+        <h3>Car batteries</h3>
+        <p>Hatchbacks, sedans, SUVs and premium cars</p>
+        <span class="tile-arrow"><Icon name="arrow" size={22} /></span>
+      </a>
+      {categories.map((c) => (
+        <a class:list={['tile', c.tone && `tile-${c.tone}`]} href={c.href}>
+          {c.photo && <Image src={c.photo} alt="" widths={[330, 460, 720]} sizes="(max-width: 1179px) 50vw, 356px" />}
+          {c.art && <Art name={c.art} class="tile-art" />}
+          <h3>{c.title}</h3>
+          <p>{c.text}</p>
+          <span class="tile-arrow"><Icon name="arrow" size={22} /></span>
+        </a>
+      ))}
+    </div>
+  </div></section>
+
+  <section class="section grey popular" id="popular"><div class="wrap">
+    <div class="head">
+      <div>
+        <h2 class="display-l">Popular batteries</h2>
+        <p class="lead">Two prices on every battery: one on its own, one with your old battery handed over.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Battery type">
+        {tabs.map((t, i) => <button type="button" class="tab" role="tab" id={`popular-tab-${t.id}`} aria-controls={`popular-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.label}</button>)}
+      </div>
+    </div>
+    {tabs.map((t, i) => (
+      <div role="tabpanel" id={`popular-${t.id}`} aria-labelledby={`popular-tab-${t.id}`} hidden={i !== 0}>
+        <div class="products scroller" tabindex="0" role="group" aria-label={`Popular ${t.label.toLowerCase()} batteries`}>{products.filter((p) => p.type === t.id).slice(0, 4).map((p) => <ProductCard product={p} />)}</div>
+        <div class="more"><Button href={t.href} style="white">{t.all}</Button></div>
+      </div>
+    ))}
+  </div></section>
+
+  <section class="section makes" id="makes"><div class="wrap">
+    <div>
+      <h2 class="display-l">Shop by car make</h2>
+      <p class="lead">Pick your make and we show the batteries that fit.</p>
+    </div>
+    <ul class="make-grid">
+      {makes.map((m) => (
+        <li><a href="#finder" data-make={m.name}><Image src={logo(`makes/${m.logo}`)} alt="" width={272} height={129} /><span>{m.name}</span></a></li>
+      ))}
+    </ul>
+    <Button style="white" class="all-makes">See all car makes</Button>
+    <div class="more"><span>Make not listed?</span><Button href={wa('Hello, my car make is not listed on your website. Can you help me find a battery?')} style="dark" icon="whatsapp">Ask on WhatsApp</Button></div>
+  </div></section>
+
+  <section class="section grey backup" id="backup"><div class="wrap">
+    <h2 class="display-l">Backup that suits your home or shop</h2>
+    <div class="backup-grid">
+      <Image class="photo" src={inverterPhoto} alt="An inverter mounted above two battery units" widths={[400, 700, 1000, 1400]} sizes="(max-width: 1179px) 100vw, 400px" />
+      <div class="backup-options">
+        {backup.map((g) => (
+          <div><h3 class="label">{g.title}</h3><ul class="options">
+            {g.items.map(([title, text]) => (
+              <li><a href={wa(`Hello, I need an inverter and battery for: ${title}. Please suggest options and prices.`)} target="_blank" rel="noopener"><span><b>{title}</b><small>{text}</small></span><Icon name="arrow" size={24} /></a></li>
+            ))}
+          </ul></div>
+        ))}
+        <div><h3 class="label">Shop by brand</h3><ul class="brands">
+          {brands.map((b) => <li><a href={wa(`Hello, please share ${b} inverter batteries and prices.`)} target="_blank" rel="noopener"><Image src={logo(`brands/${b.toLowerCase()}`)} alt={b} width={240} height={114} /></a></li>)}
+        </ul></div>
+        <div class="actions">
+          <Button href={wa('Hello, please help me choose an inverter and battery.')} style="dark" icon="whatsapp">Help me choose</Button>
+          <Button href="/inverter-batteries/" style="white">See all inverter batteries</Button>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <ExchangeBand />
+
+  <section class="why" id="why"><div class="wrap">
+    <div class="why-grid">
+      <div>
+        <h2 class="display-l">The right battery, fitted properly</h2>
+        <dl>{reasons.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      </div>
+      <Image class="photo" src={enginePhoto} alt="A car battery being checked under an open bonnet" widths={[400, 700, 1040, 1400]} sizes="(max-width: 1179px) 100vw, 520px" />
+    </div>
+    <Steps steps={steps} />
+  </div></section>
+
+  <section class="section delivery" id="delivery"><div class="wrap">
+    <div>
+      <h2 class="display-l">Do we deliver to&nbsp;you?</h2>
+      <p class="lead">Enter your pincode and we will confirm delivery and fitting on WhatsApp.</p>
+      <form class="check" data-wa="Do you deliver and fit batteries in this area?" novalidate>
+        <Field id="home-pincode" name="pincode" label="Pincode or area" hint="For example 110001" required />
+        <Button type="submit" icon="whatsapp">Check</Button>
+      </form>
+    </div>
+    <div>
+      <h3 class="label">Areas we cover</h3>
+      <ul class="chips">{areas.map((a) => <li>{a}</li>)}</ul>
+      <a class="link" href="/delivery-areas/">See all delivery areas</a>
+    </div>
+  </div></section>
+
+  {reviews.length > 0 && <section class="section grey reviews" id="reviews"><div class="wrap">
+    <div class="head">
+      <h2 class="display-l">What customers say</h2>
+      <p class="rating"><b>{site.rating}</b><Icon name="star" size={24} /><span>from {site.reviewCount} Google reviews</span></p>
+    </div>
+    <div class="review-cards scroller" tabindex="0" role="group" aria-label="Customer reviews">
+      {reviews.map((r) => (
+        <figure><div class="stars" role="img" aria-label="5 out of 5 stars">{[1, 2, 3, 4, 5].map(() => <Icon name="star" />)}</div>
+          <blockquote>{r.text}</blockquote><figcaption><b>{r.name}</b><small>{r.detail}</small></figcaption></figure>
+      ))}
+    </div>
+  </div></section>}
+
+  <VisitShop />
+</Base>
+
+<script>
+  import { initTabs } from '../scripts/tabs';
+  initTabs(document.querySelector<HTMLElement>('#popular')!);
+
+  document.querySelector('.all-makes')!.addEventListener('click', (e) => {
+    const grid = document.querySelector('.make-grid')!;
+    grid.classList.add('all');
+    (e.currentTarget as HTMLElement).hidden = true;
+    grid.querySelectorAll<HTMLElement>('a')[12].focus();
+  });
+</script>

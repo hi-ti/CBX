@@ -1,0 +1,8 @@
+---
+// Decorative drawings: the logo ring and the stand-in battery pictures.
+interface Props { name: 'ring' | 'battery-car' | 'battery-inverter' | 'solar-panel'; class?: string }
+const { name, class: cls } = Astro.props;
+const files = import.meta.glob<string>('../assets/art/*.svg', { query: '?raw', import: 'default', eager: true });
+const svg = files[`../assets/art/${name}.svg`].replace('<svg', '<svg aria-hidden="true" focusable="false"');
+---
+<div class:list={['art', cls]} set:html={svg} />

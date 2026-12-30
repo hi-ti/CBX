@@ -1,0 +1,9 @@
+---
+interface Props { href?: string; style?: 'primary' | 'white' | 'outline' | 'dark'; icon?: 'whatsapp' | 'phone'; class?: string; type?: 'submit' | 'button'; [key: string]: unknown }
+import Icon from './Icon.astro';
+const { href, style = 'primary', icon, class: cls, type = 'button', ...rest } = Astro.props;
+const external = href?.startsWith('https://') ? { target: '_blank', rel: 'noopener' } : {};
+---
+{href
+  ? <a href={href} class:list={['btn', `btn-${style}`, cls]} {...external} {...rest}>{icon && <Icon name={icon} />}<slot /></a>
+  : <button type={type} class:list={['btn', `btn-${style}`, cls]} {...rest}>{icon && <Icon name={icon} />}<slot /></button>}

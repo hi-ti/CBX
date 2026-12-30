@@ -1,0 +1,16 @@
+---
+import Icon from './Icon.astro';
+export interface FieldProps { id: string; name: string; label: string; hint: string; options?: string[]; required?: boolean }
+type Props = FieldProps;
+const { id, name, label, hint, options, required } = Astro.props;
+---
+<div class="field">
+  <label for={id}>{label}</label>
+  {options
+    ? <div class="select"><select id={id} name={name} required={required} aria-describedby={`${id}-error`}>
+        <option value="">{hint}</option>
+        {options.map((o) => <option>{o}</option>)}
+      </select><Icon name="caret" /></div>
+    : <input id={id} name={name} type="text" placeholder={hint} required={required} autocomplete={name === 'pincode' ? 'postal-code' : 'off'} aria-describedby={`${id}-error`} />}
+  <p class="error" id={`${id}-error`} hidden></p>
+</div>

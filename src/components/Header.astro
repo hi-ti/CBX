@@ -1,0 +1,46 @@
+---
+import { nav, site, tel, wa } from '../data/site';
+import Logo from '../assets/art/logo-horizontal.svg';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+const here = Astro.url.pathname;
+const hello = wa('Hello Car Battery Xpress, I need a battery.');
+---
+<div class="offer"><div class="wrap">
+  <ul><li>Free installation</li><li>Same-day delivery</li><li class="wide">Old battery exchange</li></ul>
+  <a class="wide" href={tel}>Call {site.phone}</a>
+</div></div>
+<header class="nav"><div class="wrap">
+  <a href="/" class="logo" aria-label={`${site.name}, home`}><Logo /></a>
+  <nav aria-label="Main">
+    {nav.filter((n) => n.label).map((n) => <a href={n.href} aria-current={here === n.href ? 'page' : here.startsWith(n.href) ? 'true' : undefined}>{n.label}</a>)}
+  </nav>
+  <div class="nav-actions">
+    <Button href={tel} style="outline" icon="phone" class="from-tablet">Call Now</Button>
+    <Button href={hello} style="white" icon="whatsapp" class="from-tablet">WhatsApp Us</Button>
+    <a href={tel} class="nav-icon plain phone-only" aria-label="Call the shop"><Icon name="phone" size={24} /></a>
+    <button type="button" class="nav-icon menu-open" aria-label="Open menu" aria-haspopup="dialog"><Icon name="list" size={24} /></button>
+  </div>
+</div></header>
+
+<dialog class="menu" aria-label="Menu">
+  <div class="menu-bar">
+    <a href="/" class="logo" aria-label={`${site.name}, home`}><Logo /></a>
+    <button type="button" class="nav-icon menu-close" aria-label="Close menu"><Icon name="x" size={24} /></button>
+  </div>
+  <nav aria-label="Menu">
+    {nav.map((n) => <a href={n.href}>{n.long}<Icon name="arrow" size={22} /></a>)}
+  </nav>
+  <p>Open {site.hours}</p>
+  <div class="menu-actions">
+    <Button href={tel} style="dark">Call Now</Button>
+    <Button href={hello} icon="whatsapp">WhatsApp Us</Button>
+  </div>
+</dialog>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>('.menu')!;
+  document.querySelector('.menu-open')!.addEventListener('click', () => menu.showModal());
+  document.querySelector('.menu-close')!.addEventListener('click', () => menu.close());
+  matchMedia('(min-width: 1180px)').addEventListener('change', (e) => e.matches && menu.open && menu.close());
+</script>

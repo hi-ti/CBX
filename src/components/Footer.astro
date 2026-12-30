@@ -1,0 +1,22 @@
+---
+import { site, tel, wa } from '../data/site';
+import Badge from '../assets/art/logo-badge.svg';
+const hello = wa('Hello Car Battery Xpress, I need a battery.');
+const columns = [
+  { title: 'Shop', links: [['Car batteries', '/car-batteries/'], ['Inverter batteries', '/inverter-batteries/'], ['UPS', '/ups/'], ['Solar', '/solar/'], ['Inverter combos', '/combos/']] },
+  { title: 'Services', links: [['Old battery exchange', '/exchange/'], ['Delivery areas', '/delivery-areas/'], ['Free installation', '/delivery-areas/']] },
+  { title: 'Help', links: [['Contact', '/contact/'], ['Warranty', '/warranty/'], ['Returns and refunds', '/returns/'], ['Privacy', '/privacy/']] },
+  { title: 'Contact', links: [[site.phone, tel], ['WhatsApp', hello], ['Instagram', site.instagram], [site.address, site.mapsUrl]] },
+];
+---
+<footer class="footer"><div class="wrap">
+  <div class="footer-top">
+    <a href="/" class="badge" aria-label={`${site.name}, home`}><Badge /></a>
+    {columns.map((c) => (
+      <div><h2>{c.title}</h2><ul>
+        {c.links.map(([label, href]) => <li>{href ? <a href={href}>{label}</a> : <span>{label}</span>}</li>)}
+      </ul></div>
+    ))}
+  </div>
+  <p class="legal">© {new Date().getFullYear()} {site.name}</p>
+</div></footer>

@@ -1,0 +1,10 @@
+---
+import Icon from './Icon.astro';
+interface Props { items: [string, string][] }
+---
+<section class="section faq"><div class="wrap">
+  <h2 class="display-l">Common questions</h2>
+  <div>{Astro.props.items.map(([q, a], i) => (
+    <details open={i === 0}><summary><h3>{q}</h3><Icon name="plus" size={22} /><Icon name="minus" size={22} /></summary><p>{a}</p></details>
+  ))}</div>
+</div></section>

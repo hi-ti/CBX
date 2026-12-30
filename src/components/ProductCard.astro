@@ -1,0 +1,24 @@
+---
+import { fullName, rupees, specs, type Product } from '../data/products';
+import { productUrl } from '../data/categories';
+import { wa } from '../data/site';
+import Button from './Button.astro';
+import ProductPhoto from './ProductPhoto.astro';
+interface Props { product: Product; [key: string]: unknown }
+const { product: p, ...rest } = Astro.props;
+---
+<article class="product" {...rest}>
+  <div class="product-image"><ProductPhoto product={p} /></div>
+  <div class="product-body">
+    <div>
+      <p class="brand">{p.brand}</p>
+      <h3><a href={productUrl(p)}>{p.model}</a></h3>
+      <p class="specs">{specs(p)}</p>
+    </div>
+    <div class="prices">
+      <p><b>{rupees(p.price)}</b> without exchange</p>
+      <p class="exchange"><b>{rupees(p.exchangePrice)}</b> with your old battery</p>
+    </div>
+    <Button href={wa(`Hello, I would like to order this: ${fullName(p)} (${specs(p)}). Is it available?`)} style="dark" icon="whatsapp">Order on WhatsApp</Button>
+  </div>
+</article>

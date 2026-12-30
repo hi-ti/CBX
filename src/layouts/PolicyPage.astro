@@ -1,0 +1,21 @@
+---
+import Base from './Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import HelpBand from '../components/HelpBand.astro';
+import type { Policy } from '../data/policies';
+interface Props { policy: Policy }
+const { policy: p } = Astro.props;
+const id = (t: string) => t.toLowerCase().replace(/[^a-z]+/g, '-');
+// Turns [text](/link/) into a link. The text comes from our own data file.
+const links = (t: string) => t.replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2">$1</a>');
+---
+<Base title={`${p.title} | Car Battery Xpress`} description={p.description}>
+  <section class="policy-head"><div class="wrap"><Breadcrumb current={p.title} /><h1 class="display-xl">{p.title}</h1><p class="lead">{p.intro}</p><small>Last updated: {p.updated}</small></div></section>
+  <div class="wrap policy">
+    <nav aria-label="On this page"><b class="label">On this page</b><ul>{p.sections.map((s) => <li><a href={`#${id(s.title)}`}>{s.title}</a></li>)}</ul></nav>
+    <div class="policy-text">
+      {p.sections.map((s) => <section id={id(s.title)}><h2>{s.title}</h2>{s.body.map((b) => typeof b === 'string' ? <p set:html={links(b)} /> : <ul>{b.map((x) => <li>{x}</li>)}</ul>)}</section>)}
+      <HelpBand {...p.help} />
+    </div>
+  </div>
+</Base>

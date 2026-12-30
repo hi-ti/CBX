@@ -1,0 +1,8 @@
+---
+interface Props { rows: [string, string][]; title?: string; card?: boolean }
+const { rows, title, card } = Astro.props;
+---
+<div class:list={['rows', card && 'card']}>
+  {title && <h3>{title}</h3>}
+  <dl>{rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+</div>

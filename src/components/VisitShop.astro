@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { site, tel, wa } from '../data/site';
+import { shopfront } from '../data/shop-photos';
+interface Props { map?: boolean }
+const { map } = Astro.props;
+---
+<section class:list={['section visit', map && 'grey']} id="visit"><div class="wrap">
+  <Image class="photo" src={shopfront} alt="Car Battery Xpress shopfront" widths={[400, 740, 1100, 1456]} sizes="(max-width: 1179px) 100vw, 740px" />
+  <div>
+    <h2 class="display-l">Visit the shop</h2>
+    <ul class="details">
+      <li><Icon name="pin" size={24} /><div><b>Address</b><span>{site.address}</span></div></li>
+      <li><Icon name="clock" size={24} /><div><b>Opening hours</b><span>{site.hours}</span></div></li>
+      <li><Icon name="phone" size={24} /><div><b>Phone and WhatsApp</b><a href={tel}>{site.phone}</a></div></li>
+    </ul>
+    <div class="actions">
+      <Button href={wa('Hello Car Battery Xpress, I need a battery.')} icon="whatsapp">WhatsApp Us</Button>
+      <Button href={site.mapsUrl || wa('Hello, please send me directions to the shop.')} style="dark">Get directions</Button>
+    </div>
+  </div>
+  {map && (site.mapEmbed
+    ? <iframe class="map" src={site.mapEmbed} title="Map showing the shop" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    : <div class="map"><h3>Map goes here</h3><p>{site.address}</p></div>)}
+</div></section>

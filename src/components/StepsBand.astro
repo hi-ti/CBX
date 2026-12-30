@@ -1,0 +1,6 @@
+---
+import Steps from './Steps.astro';
+interface Props { title: string; steps: [string, string][] }
+const { title, steps } = Astro.props;
+---
+<section class="section dark"><div class="wrap"><h2 class="display-l">{title}</h2><Steps steps={steps} /></div></section>

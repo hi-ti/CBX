@@ -1,0 +1,16 @@
+---
+import Art from './Art.astro';
+import Button from './Button.astro';
+import { wa } from '../data/site';
+---
+<section class="exchange-band" id="exchange">
+  <Art name="ring" class="band-ring" />
+  <div class="wrap">
+    <h2 class="display-l">Your old battery is worth money</h2>
+    <p class="lead">Hand it over when we fit the new one and pay the lower price. Working or dead, tell us the type and we will give you a value.</p>
+    <div class="actions">
+      <Button href={wa('Hello, I would like to know the exchange value of my old battery. The type is: ')} style="white" icon="whatsapp">Get my exchange value</Button>
+      <Button href="/exchange/" style="dark">How exchange works</Button>
+    </div>
+  </div>
+</section>

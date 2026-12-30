@@ -1,0 +1,11 @@
+---
+// Uses the first real photo for the product, or the drawing until there is one.
+import { Image } from 'astro:assets';
+import Art from './Art.astro';
+import { art, fullName, type Product } from '../data/products';
+import { photosOf } from '../data/photos';
+interface Props { product: Product }
+const { product } = Astro.props;
+const [photo] = photosOf(product);
+---
+{photo ? <Image class="real" src={photo} alt={fullName(product)} widths={[208, 320, 604]} sizes="(max-width: 699px) 276px, 302px" /> : <Art name={art(product)} />}

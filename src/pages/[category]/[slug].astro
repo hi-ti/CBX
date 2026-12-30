@@ -1,0 +1,162 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Art from '../../components/Art.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Button from '../../components/Button.astro';
+import Faq from '../../components/Faq.astro';
+import Field from '../../components/Field.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import Icon from '../../components/Icon.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Rows from '../../components/Rows.astro';
+import StepsBand from '../../components/StepsBand.astro';
+import { categories, categoryOf } from '../../data/categories';
+import { makes } from '../../data/makes';
+import { photosOf } from '../../data/photos';
+import { art, fullName, products, rupees, specs, type Product } from '../../data/products';
+import { tel, wa } from '../../data/site';
+
+export const getStaticPaths = () => products.map((p) => ({ params: { category: categoryOf(p).path, slug: p.slug }, props: { p } }));
+interface Props { p: Product }
+const { p } = Astro.props;
+const c = categories.find((x) => x.type === p.type)!;
+const name = fullName(p);
+const isCar = p.type === 'car';
+const photos = photosOf(p);
+const similar = products.filter((x) => x.type === p.type && x !== p).slice(0, 4);
+
+const order = (choice: string) => wa(`Hello, I would like to order this: ${name} (${specs(p)}), ${choice}. Is it available?`);
+const options = [
+  { id: 'with', title: 'With your old battery', note: 'Hand it over at fitting', short: 'with exchange', price: rupees(p.exchangePrice), href: order('with my old battery in exchange') },
+  { id: 'without', title: 'Without exchange', note: 'Keep your old battery', short: 'without exchange', price: rupees(p.price), href: order('without exchange') },
+];
+
+const size = [p.va && `${p.va} VA`, p.ah && `${p.ah} Ah`].filter(Boolean).join(', ');
+const summary = [
+  `${size} ${c.one}${p.months ? ` with ${p.months} months warranty` : ''}.`,
+  p.terminal && `Positive terminal on the ${p.terminal.toLowerCase()}.`,
+].filter(Boolean).join(' ');
+const rows = ([
+  ['Brand', p.brand], ['Model', p.model], ['Type', p.kind], ['Inverter or UPS size', p.va && `${p.va} VA`], ['Capacity', p.ah && `${p.ah} Ah`],
+  ['Voltage', p.volts && `${p.volts} V`], ['Warranty', p.months && `${p.months} months`], ['Positive terminal', p.terminal],
+  ['Size (L × W × H)', p.size], ['Weight', p.weight],
+] as [string, string | undefined | null | 0][]).filter((r): r is [string, string] => !!r[1]);
+
+const checks: [string, string][] = [
+  ['Size', 'The VA number on the label, for example 850 VA'],
+  ['Voltage', '12 V uses one battery, 24 V uses two'],
+  ['What you run', 'Lights, fans and machines you need in a power cut'],
+  ['Space', 'Room to stand the battery upright, with air around it'],
+];
+const faq: [string, string][] = [
+  ['What do I hand over for the exchange price?', 'Your old battery, when we fit the new one. If you want to keep it, choose the price without exchange.'],
+  ['Who do I contact for a warranty claim?', 'Message us with your bill, warranty card and a photo of the serial number. We will guide you through the maker’s process.'],
+  ['Can I have it fitted at the shop?', 'Yes. Message us before you come, so we can check it is in stock.'],
+  ['How do I pay?', 'We will confirm the ways to pay on WhatsApp before we deliver.'],
+];
+---
+<Base title={`${name}, ${specs(p)} | Car Battery Xpress`} description={`${name}. ${summary} Delivered and fitted in Delhi. Order on WhatsApp.`}>
+  {Astro.site && !p.sample && p.price !== null && <JsonLd data={{
+    '@type': 'Product', name, description: summary, brand: { '@type': 'Brand', name: p.brand },
+    ...(photos.length ? { image: photos.map((x) => new URL(x.src, Astro.site).href) } : {}),
+    offers: { '@type': 'Offer', price: p.price, priceCurrency: 'INR', url: new URL(Astro.url.pathname, Astro.site).href },
+  }} />}
+  <section class="product-page"><div class="wrap">
+    <Breadcrumb trail={[[c.title, `/${c.path}/`]]} current={p.model} />
+    <div class="product-main">
+      <div class="gallery">
+        <div class="gallery-main">
+          {photos.length ? photos.map((src, i) => <Image src={src} alt={i ? `${name}, photo ${i + 1}` : name} widths={[375, 640, 1280]} sizes="(max-width: 1179px) 100vw, 640px" loading={i ? 'lazy' : 'eager'} hidden={i !== 0} />) : <Art name={art(p)} />}
+        </div>
+        {photos.length > 1 && <div class="thumbs">
+          {photos.map((src, i) => <button type="button" aria-label={`Show photo ${i + 1}`} aria-pressed={i === 0 ? 'true' : 'false'}><Image src={src} alt="" width={224} /></button>)}
+        </div>}
+      </div>
+      <div class="product-info">
+        <div>
+          <p class="label red">{p.brand}</p>
+          <h1 class="display-l">{p.model}</h1>
+          <p class="lead">{summary}</p>
+        </div>
+        <fieldset class="price-options">
+          <legend class="sr-only">Choose a price</legend>
+          {options.map((o, i) => (
+            <label><input type="radio" name="price" value={o.id} checked={i === 0} data-href={o.href} data-price={o.price} data-note={o.short} />
+              <span class="copy"><b>{o.title}</b><small>{o.note}</small></span><span class="price">{o.price}</span></label>
+          ))}
+        </fieldset>
+        <div class="actions" id="order-actions">
+          <Button href={options[0].href} icon="whatsapp" data-order>Order on WhatsApp</Button>
+          <Button href={tel} style="dark">Call to order</Button>
+        </div>
+        <ul class="ticks">
+          {['Free installation at your home or our shop', 'Same-day delivery, confirmed for your area', 'Original battery with the maker’s warranty card'].map((t) => <li><Icon name="check" size={22} />{t}</li>)}
+        </ul>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="section grey split"><div class="wrap">
+    <div>
+      <h2 class="display-l">{isCar ? 'Does it fit your car?' : 'Is it right for you?'}</h2>
+      <p class="lead">{isCar ? 'Send us your make and model. We confirm the match before you pay.' : 'Tell us what you have now. We check the match before you pay.'}</p>
+      <form class="pair-form" data-wa={isCar ? `Does this battery fit my car? ${name} (${specs(p)})` : `Is this right for me? ${name} (${specs(p)})`} novalidate>
+        {isCar ? <>
+          <Field id="check-make" name="make" label="Car make" hint="Select make" options={[...makes.map((m) => m.name), 'Another make']} required />
+          <Field id="check-model" name="model" label="Car model" hint="Select model" options={[]} required />
+        </> : <>
+          <Field id="check-now" name="now" label={p.type === 'ups' ? 'UPS you have now' : 'Inverter you have now'} hint="Brand and size, or none" required />
+          <Field id="check-run" name="run" label="What must stay on? (optional)" hint="For example lights and fans" />
+        </>}
+        <Button type="submit" style="dark" icon="whatsapp">{isCar ? 'Check my car' : 'Check on WhatsApp'}</Button>
+      </form>
+    </div>
+    {!isCar ? <Rows card title="What to check first" rows={checks} />
+      : p.fits?.length ? <Rows card title="Cars this battery fits" rows={p.fits.map((f) => [f.make, f.models.join(', ')])} />
+      : <div class="rows card"><h3>Cars this battery fits</h3><p>We are still adding the list for this battery. Send us your car and we will confirm.</p></div>}
+  </div></section>
+
+  <section class="section split"><div class="wrap"><h2 class="display-l">Specs</h2><Rows rows={rows} /></div></section>
+
+  <StepsBand title="Order in three steps" steps={[
+    ['Send the order', 'Tap Order on WhatsApp. The product and price choice are filled in for you.'],
+    ['We confirm the fit', isCar ? 'Tell us your car and address. We check the match and the delivery time.' : 'Tell us what you have and your address. We check the match and the delivery time.'],
+    ['We deliver and fit', 'Hand over your old battery at fitting to get the exchange price.'],
+  ]} />
+
+  {similar.length > 0 && <section class="section grey"><div class="wrap">
+    <h2 class="display-l">{p.type === 'combo' ? 'Similar combos' : p.type === 'ups' ? 'More for your UPS' : 'Similar batteries'}</h2>
+    <div class="products scroller" tabindex="0" role="group" aria-label="Similar products">{similar.map((x) => <ProductCard product={x} />)}</div>
+  </div></section>}
+
+  <Faq items={faq} />
+
+  <div class="order-bar" slot="bar" inert><p><b>{options[0].price}</b><small>{options[0].short}</small></p><Button href={options[0].href} icon="whatsapp" data-order>Order now</Button></div>
+</Base>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('.order-bar')!;
+  const choose = () => {
+    const o = document.querySelector<HTMLInputElement>('[name=price]:checked')!;
+    document.querySelectorAll<HTMLAnchorElement>('[data-order]').forEach((a) => (a.href = o.dataset.href!));
+    bar.querySelector('b')!.textContent = o.dataset.price!;
+    bar.querySelector('small')!.textContent = o.dataset.note!;
+  };
+  document.querySelectorAll('[name=price]').forEach((r) => r.addEventListener('change', choose));
+  choose();
+
+  // On phones the order bar takes over once the main button has scrolled away
+  new IntersectionObserver(([e]) => {
+    const past = !e.isIntersecting && e.boundingClientRect.top < 0;
+    bar.classList.toggle('show', past);
+    bar.inert = !past;
+  }).observe(document.querySelector('#order-actions')!);
+
+  const thumbs = [...document.querySelectorAll('.thumbs button')];
+  const photos = [...document.querySelectorAll<HTMLElement>('.gallery-main img')];
+  thumbs.forEach((t, i) => t.addEventListener('click', () => {
+    thumbs.forEach((x, j) => x.setAttribute('aria-pressed', String(i === j)));
+    photos.forEach((x, j) => (x.hidden = i !== j));
+  }));
+</script>

@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Button from '../components/Button.astro';
+import Faq from '../components/Faq.astro';
+import Field from '../components/Field.astro';
+import HelpBand from '../components/HelpBand.astro';
+import Rows from '../components/Rows.astro';
+import StepsBand from '../components/StepsBand.astro';
+import { deliveryFacts, zones } from '../data/site';
+---
+<Base title="Battery delivery areas in Delhi | Car Battery Xpress" description="Check if we deliver and fit car, inverter and UPS batteries in your part of Delhi. Enter your pincode and we will confirm on WhatsApp.">
+  <section class="page-head"><div class="wrap">
+    <Breadcrumb current="Delivery areas" />
+    <div class="page-title"><h1 class="display-xl">Do we deliver to&nbsp;you?</h1><p class="lead">Enter your pincode and we will confirm delivery and fitting on WhatsApp.</p></div>
+    <form class="bar-form" data-wa="Do you deliver and fit in this area?" novalidate>
+      <Field id="da-pincode" name="pincode" label="Pincode or area" hint="For example 110001" required />
+      <Field id="da-need" name="need" label="What do you need? (optional)" hint="Car, inverter, UPS or solar" options={['Car battery', 'Inverter battery', 'UPS', 'Solar']} />
+      <Button type="submit" icon="whatsapp">Check my area</Button>
+    </form>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div><h2 class="display-l">Areas we cover</h2><p class="lead">Find your area below. If it is missing, ask us. We may still be able to reach you.</p></div>
+    <div class="zones">{zones.map((z) => <div><h3>{z.name}</h3><ul>{z.areas.map((a) => <li>{a}</li>)}</ul></div>)}</div>
+  </div></section>
+
+  <section class="section grey split"><div class="wrap">
+    <div><h2 class="display-l">What to expect</h2><p class="lead">We agree the time and the full price with you before we set off.</p></div>
+    <Rows card title="Delivery and fitting" rows={deliveryFacts} />
+  </div></section>
+
+  <StepsBand title="On the day" steps={[
+    ['We call before we come', 'Keep your phone nearby and tell us where the car or inverter is.'],
+    ['We fit and test it', 'We connect the new battery and check it works before we leave.'],
+    ['We take the old one', 'Hand over your old battery if you chose the price with exchange.'],
+  ]} />
+
+  <div class="wrap band-gap-top"><HelpBand title="Outside our area?" text="You can also come to the shop and have the battery fitted there." button="Ask on WhatsApp" message="Hello, I am outside your delivery area. Can I have a battery fitted at the shop?" /></div>
+
+  <Faq items={[
+    ['Do you fit inverter batteries at home?', 'Yes. We bring the battery, connect it to your inverter and check that backup works.'],
+    ['What if my car will not start?', 'Tell us where the car is parked and we will confirm if we can come to you.'],
+    ['Do I need to be there?', 'Someone should be there to show us the car or inverter and hand over the old battery.'],
+    ['Can I choose a time?', 'Yes. Tell us what suits you on WhatsApp and we will confirm a time.'],
+  ]} />
+</Base>

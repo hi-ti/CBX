@@ -1,0 +1,7 @@
+---
+interface Props { name: 'phone' | 'list' | 'x' | 'arrow' | 'star' | 'pin' | 'clock' | 'caret' | 'whatsapp' | 'check' | 'plus' | 'minus' | 'equals' | 'sliders' | 'search'; size?: number }
+const { name, size = 20 } = Astro.props;
+const files = import.meta.glob<string>('../assets/art/i-*.svg', { query: '?raw', import: 'default', eager: true });
+const svg = files[`../assets/art/i-${name}.svg`].replace('<svg', `<svg width="${size}" height="${size}" aria-hidden="true" focusable="false"`);
+---
+<span class="icon" set:html={svg} />

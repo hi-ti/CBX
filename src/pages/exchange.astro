@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Button from '../components/Button.astro';
+import Faq from '../components/Faq.astro';
+import Field from '../components/Field.astro';
+import Icon from '../components/Icon.astro';
+import Rows from '../components/Rows.astro';
+import StepsBand from '../components/StepsBand.astro';
+import { fullName, products, rupees } from '../data/products';
+import { exchangeValues } from '../data/site';
+// A real battery makes the example. Placeholders show until products have prices.
+const eg = products.find((p) => p.type === 'car' && p.price !== null && p.exchangePrice !== null && p.exchangePrice < p.price);
+const saving = eg ? eg.price! - eg.exchangePrice! : null;
+---
+<Base title="Old battery exchange in Delhi | Car Battery Xpress" description="Hand over your old car, inverter or UPS battery when we fit the new one and pay less. Get your exchange value on WhatsApp.">
+  <section class="page-head red-head"><div class="wrap">
+    <div>
+      <Breadcrumb current="Old battery exchange" />
+      <h1 class="display-xl">Your old battery is worth money</h1>
+      <p class="lead">Give it to us when we fit the new one and pay the lower price. We take working and dead batteries.</p>
+    </div>
+    <form class="form-card" data-wa="I would like an exchange value for my old battery." novalidate>
+      <h2>Get your exchange value</h2>
+      <Field id="ex-type" name="type" label="Battery type" hint="Car, inverter or UPS" options={['Car', 'Inverter', 'UPS']} required />
+      <Field id="ex-works" name="works" label="Does it still work?" hint="Yes, no or not sure" options={['Yes', 'No', 'Not sure']} required />
+      <Field id="ex-brand" name="brand" label="Brand (optional)" hint="For example Exide" />
+      <Field id="ex-size" name="size" label="Size (optional)" hint="For example 35 Ah" />
+      <Button type="submit" icon="whatsapp">Get my exchange value</Button>
+      <p class="note">Opens WhatsApp. Add a photo of the battery label if you can.</p>
+    </form>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div><h2 class="display-l">How it changes the price</h2><p class="lead">The value of your old battery comes straight off the price of the new one.</p></div>
+    <div class="sum">
+      <div><b>New battery</b><strong>{rupees(eg?.price ?? null)}</strong><small>{eg ? `${fullName(eg)}, for example` : 'Price without exchange'}</small></div>
+      <Icon name="minus" size={28} /><span class="sr-only">minus</span>
+      <div><b>Your old battery</b><strong>{rupees(saving)}</strong><small>Value we confirm on WhatsApp</small></div>
+      <Icon name="equals" size={28} /><span class="sr-only">equals</span>
+      <div class="total-box"><b>You pay</b><strong>{rupees(eg?.exchangePrice ?? null)}</strong><small>Price with exchange</small></div>
+    </div>
+  </div></section>
+
+  <StepsBand title="How exchange works" steps={[
+    ['Tell us what you have', 'Send the type and size, or a photo of the label on the battery.'],
+    ['Get the value', 'We reply with the exchange value and the price of the new battery.'],
+    ['Hand it over', 'We fit the new battery and take the old one away with us.'],
+  ]} />
+
+  <section class="section grey split"><div class="wrap">
+    <div><h2 class="display-l">What yours could be worth</h2><p class="lead">Bigger batteries are worth more. These are starting values. We confirm yours before you order.</p></div>
+    <Rows card title="Exchange value by size" rows={exchangeValues} />
+  </div></section>
+
+  <Faq items={[
+    ['Do you take batteries that no longer work?', 'Yes. Tell us it is dead when you message us, so the value we give you is right.'],
+    ['Can I exchange a different brand?', 'Yes. Your old battery does not need to be the same brand as the new one.'],
+    ['Can I sell an old battery without buying a new one?', 'Ask us on WhatsApp with the battery type and size, and we will tell you if we can take it.'],
+    ['Do I need to remove the old battery myself?', 'No. We take it out when we fit the new one.'],
+    ['Can I buy without exchange?', 'Yes. Every battery also has a price without exchange, and you keep your old one.'],
+  ]} />
+</Base>

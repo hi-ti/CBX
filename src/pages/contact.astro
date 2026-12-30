@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import VisitShop from '../components/VisitShop.astro';
+import { counter, team } from '../data/shop-photos';
+import { site, stats, tel, wa } from '../data/site';
+const topics = [
+  ['Price of a battery', 'Car, inverter or UPS', 'I would like the price of a battery. I need one for: '],
+  ['Old battery value', 'Send the type and size', 'I would like to know the exchange value of my old battery. The type and size are: '],
+  ['Warranty claim', 'Have your bill ready', 'I need help with a warranty claim. My battery is: '],
+  ['An order I placed', 'Delivery or fitting', 'I have a question about my order. My name is: '],
+  ['Inverter and backup', 'Help choosing a size', 'Please help me choose an inverter and battery. I want to keep on: '],
+  ['Solar quote', 'For home or business', 'I would like a quote for solar. My property is a: '],
+];
+---
+<Base title="Contact and shop | Car Battery Xpress" description={`WhatsApp or call Car Battery Xpress on ${site.phone}, or visit the shop in Delhi. Open ${site.hours}.`}>
+  <section class="page-head"><div class="wrap">
+    <Breadcrumb current="Contact" />
+    <div><h1 class="display-xl">Talk to the shop</h1><p class="lead">WhatsApp is the quickest way to get a price. You can also call us or visit.</p></div>
+    <div class="ways">
+      <div class="way-red"><p class="label">WhatsApp</p><h2>{site.phone}</h2><p>Send a photo of your battery label.</p><Button href={wa('Hello Car Battery Xpress, I need a battery.')} style="white" icon="whatsapp">WhatsApp Us</Button></div>
+      <div><p class="label">Call</p><h2>{site.phone}</h2><p>{site.hours}.</p><Button href={tel} style="white" icon="phone">Call Now</Button></div>
+      <div><p class="label">Visit</p><h2>{site.address}</h2><p>Have your battery fitted at the shop.</p><Button href={site.mapsUrl || wa('Hello, please send me directions to the shop.')} style="white">Get directions</Button></div>
+    </div>
+  </div></section>
+
+  <section class="section backup"><div class="wrap">
+    <div><h2 class="display-l">What is it about?</h2><p class="lead">Each one opens WhatsApp with the first message written for you.</p></div>
+    <ul class="options topics">{topics.map(([t, d, m]) => <li><a href={wa(`Hello. ${m}`)} target="_blank" rel="noopener"><span><b>{t}</b><small>{d}</small></span><Icon name="arrow" size={24} /></a></li>)}</ul>
+  </div></section>
+
+  <VisitShop map />
+
+  <section class="section about"><div class="wrap">
+    <div>
+      <h2 class="display-l">About the shop</h2>
+      <p class="lead">Car Battery Xpress supplies and fits car, inverter and UPS batteries in Delhi. {site.about}</p>
+      <ul class="facts">{stats.slice(0, 2).map((s) => <li><b>{s.value}</b><span>{s.label}</span></li>)}</ul>
+    </div>
+    <div class="photo-gaps">{([['team', team], ['counter', counter]] as const).map(([n, src]) => src ? <Image src={src} alt={`The Car Battery Xpress ${n}`} widths={[320, 640]} sizes="(max-width: 1179px) 50vw, 320px" /> : <div>Photo of the {n}</div>)}</div>
+  </div></section>
+</Base>

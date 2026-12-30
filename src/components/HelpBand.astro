@@ -1,0 +1,7 @@
+---
+import Button from './Button.astro';
+import { wa } from '../data/site';
+interface Props { title: string; text: string; button: string; message: string }
+const { title, text, button, message } = Astro.props;
+---
+<div class="help"><div><h2 class="display-m">{title}</h2><p>{text}</p></div><Button href={wa(message)} icon="whatsapp">{button}</Button></div>

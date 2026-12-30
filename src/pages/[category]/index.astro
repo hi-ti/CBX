@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Button from '../../components/Button.astro';
+import ExchangeBand from '../../components/ExchangeBand.astro';
+import Faq from '../../components/Faq.astro';
+import Field from '../../components/Field.astro';
+import HelpBand from '../../components/HelpBand.astro';
+import Icon from '../../components/Icon.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { categories, type Category } from '../../data/categories';
+import { products } from '../../data/products';
+
+export const getStaticPaths = () => categories.map((c) => ({ params: { category: c.path }, props: { c } }));
+interface Props { c: Category }
+const { c } = Astro.props;
+const list = products.filter((p) => p.type === c.type);
+const isCar = c.type === 'car';
+const [singular, plural] = c.type === 'ups' ? ['product', 'products'] : c.type === 'combo' ? ['combo', 'combos'] : ['battery', 'batteries'];
+
+// Filters come from the products, so a choice with nothing behind it never shows
+const groups = c.groups.map((g) => {
+  const values = list.map(g.value).filter((v) => v !== undefined);
+  const names = [...new Set(values)].sort((a, b) => (g.order ? g.order.indexOf(a) - g.order.indexOf(b) : 0));
+  return { ...g, options: names.map((name) => ({ name, count: values.filter((v) => v === name).length })) };
+}).filter((g) => g.options.length > 1);
+const priced = list.some((p) => p.exchangePrice !== null);
+---
+<Base title={`${c.title} in Delhi | Car Battery Xpress`} description={c.description}>
+  <section class="page-head"><div class="wrap">
+    <Breadcrumb current={c.title} />
+    <div class="page-title"><h1 class="display-xl">{c.title}</h1><p class="lead"><span class="full">{c.intro}</span><span class="short">{c.introShort}</span></p></div>
+    <button type="button" class="fit-toggle" aria-expanded="false" aria-controls="fit"><Icon name="search" size={22} /><span>{c.finder.title}</span><Icon name="caret" size={18} /></button>
+    <form class="bar-form" id="fit" data-wa={isCar ? undefined : c.finder.intro} novalidate>
+      {c.finder.fields.map((f) => <Field id={`fit-${f.name}`} {...f} />)}
+      <Button type="submit" icon={isCar ? undefined : 'whatsapp'}>{c.finder.button}</Button>
+    </form>
+  </div></section>
+
+  <section class="listing" id="listing"><div class="wrap">
+    <dialog class="filters" aria-label="Filters">
+      <form id="filters">
+        <div class="filters-head"><h2>Filters</h2><button type="button" class="link clear">Clear all</button><button type="button" class="filters-close" aria-label="Close filters"><Icon name="x" size={24} /></button></div>
+        <div class="filters-body">
+          {groups.map((g) => (
+            <fieldset><legend>{g.title}</legend>
+              {g.options.map((o) => <label class="check-row"><input type="checkbox" name={g.key} value={o.name} /><span class="box"><Icon name="check" size={14} /></span><span>{o.name}</span><small>{o.count}</small></label>)}
+            </fieldset>
+          ))}
+          {priced && <fieldset><legend>Price with exchange</legend><div class="price-range">
+            <div class="field"><label for="price-from">From</label><input id="price-from" name="from" type="text" inputmode="numeric" placeholder="₹" /></div>
+            <div class="field"><label for="price-to">To</label><input id="price-to" name="to" type="text" inputmode="numeric" placeholder="₹" /></div>
+          </div></fieldset>}
+        </div>
+        <div class="filters-actions"><button type="button" class="btn btn-white clear">Clear all</button><button type="submit" class="btn btn-primary">Show <span class="total">{list.length}</span></button></div>
+      </form>
+    </dialog>
+
+    <div class="results">
+      <div class="sort-bar">
+        <button type="button" class="filters-open"><Icon name="sliders" />Filter<span class="active-count"></span></button>
+        <div class="select"><select id="sort" aria-label="Sort by">
+          <option value="popular">Most popular</option>
+          {priced && <option value="low">Lowest price</option>}
+          {priced && <option value="high">Highest price</option>}
+          <option value="small">Smallest first</option>
+          <option value="large">Largest first</option>
+          <option value="warranty">Longest warranty</option>
+        </select><Icon name="caret" size={16} /></div>
+      </div>
+      <div class="applied"><p role="status"><span class="total">{list.length}</span> <span class="noun" data-one={singular} data-many={plural}>{list.length === 1 ? singular : plural}</span></p><div class="applied-chips"></div></div>
+      <div class="listing-grid">
+        {list.map((p, i) => (
+          <ProductCard product={p} data-card data-order={i} data-ah={p.ah ?? 0} data-months={p.months ?? 0} data-price={p.exchangePrice ?? ''}
+            data-values={JSON.stringify(Object.fromEntries(c.groups.map((g) => [g.key, g.value(p)])))} data-fits={isCar ? JSON.stringify(p.fits ?? []) : undefined} />
+        ))}
+        <HelpBand title={c.help[0]} text={c.help[1]} button={c.type === 'combo' ? 'Ask on WhatsApp' : 'Send a photo'} message={`Hello, please help me choose. I am looking for: ${c.title}.`} />
+      </div>
+      <div class="empty" hidden>
+        <h2 class="display-m">No match here yet</h2>
+        <p></p>
+        <div class="actions"><Button class="empty-ask" icon="whatsapp">Ask on WhatsApp</Button><Button class="clear" style="dark">Show everything</Button></div>
+      </div>
+      <div class="listing-more" hidden><p></p><Button style="white">Show more</Button></div>
+    </div>
+  </div></section>
+
+  <ExchangeBand />
+  <Faq items={c.faq} />
+</Base>
+
+<script>import '../../scripts/listing';</script>

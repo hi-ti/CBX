@@ -1,0 +1,62 @@
+---
+import { makes } from '../data/makes';
+import Button from './Button.astro';
+import Field from './Field.astro';
+import type { FieldProps } from './Field.astro';
+
+type Field = Omit<FieldProps, 'id'>;
+const tabs: { id: string; label: string; button: string; intro: string; fields: Field[] }[] = [
+  { id: 'car', label: 'Car', button: 'Check my battery', intro: 'I need a car battery.', fields: [
+    { name: 'make', label: 'Car make', hint: 'Select make', options: [...makes.map((m) => m.name), 'Another make'], required: true },
+    { name: 'model', label: 'Car model', hint: 'Select model', options: [], required: true },
+    { name: 'fuel', label: 'Fuel type (optional)', hint: 'Petrol, diesel, CNG', options: ['Petrol', 'Diesel', 'CNG'] },
+  ] },
+  { id: 'inverter', label: 'Inverter', button: 'Check my battery', intro: 'I need an inverter battery.', fields: [
+    { name: 'brand', label: 'Inverter brand (optional)', hint: 'Select brand', options: ['Luminous', 'Exide', 'Livguard', 'Okaya', 'Microtek', 'Amaron', 'Another brand', 'I do not know'] },
+    { name: 'size', label: 'Inverter size (optional)', hint: 'For example 850 VA' },
+    { name: 'use', label: 'Used at', hint: 'Home or business', options: ['Home', 'Business'], required: true },
+  ] },
+  { id: 'ups', label: 'UPS', button: 'Check my UPS', intro: 'I need help with a UPS.', fields: [
+    { name: 'need', label: 'What do you need?', hint: 'Battery or full system', options: ['Battery only', 'Full UPS system'], required: true },
+    { name: 'size', label: 'UPS size (optional)', hint: 'For example 600 VA' },
+    { name: 'use', label: 'Used for', hint: 'Computer, shop, office', options: ['Computer', 'Shop', 'Office', 'Something else'], required: true },
+  ] },
+  { id: 'solar', label: 'Solar', button: 'Ask for a quote', intro: 'I would like a quote for solar.', fields: [
+    { name: 'property', label: 'Property type', hint: 'Home or business', options: ['Home', 'Business'], required: true },
+    { name: 'bill', label: 'Monthly electricity bill', hint: 'Select a range', options: ['Under ₹2,000', '₹2,000 to ₹5,000', '₹5,000 to ₹10,000', 'Over ₹10,000'], required: true },
+    { name: 'pincode', label: 'Pincode or area', hint: 'For example 110001', required: true },
+  ] },
+];
+---
+<div class="finder" id="finder">
+  <div class="tabs" role="tablist" aria-label="What do you need a battery for?">
+    {tabs.map((t, i) => (
+      <button type="button" class="tab" role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.label}</button>
+    ))}
+  </div>
+  {tabs.map((t, i) => (
+    <form role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} data-wa={t.intro} hidden={i !== 0} novalidate>
+      {t.fields.map((f) => <Field id={`${t.id}-${f.name}`} {...f} />)}
+      <Button type="submit" icon="whatsapp">{t.button}</Button>
+    </form>
+  ))}
+</div>
+
+<script>
+  import { initTabs } from '../scripts/tabs';
+  const finder = document.querySelector<HTMLElement>('#finder')!;
+  const selectTab = initTabs(finder);
+
+  // Car make tiles further down the page fill in the finder.
+  document.querySelectorAll<HTMLElement>('[data-make]').forEach((tile) =>
+    tile.addEventListener('click', (e) => {
+      e.preventDefault();
+      selectTab('tab-car');
+      const make = finder.querySelector<HTMLSelectElement>('#car-make')!;
+      make.value = tile.dataset.make!;
+      for (const type of ['input', 'change']) make.dispatchEvent(new Event(type, { bubbles: true }));
+      finder.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      finder.querySelector<HTMLSelectElement>('#car-model')!.focus({ preventScroll: true });
+    }),
+  );
+</script>
